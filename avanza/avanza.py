@@ -34,6 +34,9 @@ from .credentials import (
 BASE_URL = "https://www.avanza.se"
 MIN_INACTIVE_MINUTES = 30
 MAX_INACTIVE_MINUTES = 60 * 24
+# How long a stored session is trusted before logging in again. Avanza's real
+# lifetime is unknown beyond "under 24 h" (measured 2026-10-03).
+SESSION_MAX_AGE_SEC = 8 * 3600
 
 
 class Avanza:
@@ -43,6 +46,7 @@ class Avanza:
         retry_with_next_otp: bool = True,
         quiet: bool = False,
         reset_session: bool = False,
+        session_max_age_sec: float = SESSION_MAX_AGE_SEC,
     ):
         """
 
@@ -83,6 +87,9 @@ class Avanza:
             reset_session: Delete the stored session file so that a new login
                 can be performed and a new session file created.
 
+            session_max_age_sec: A stored session older than this is discarded
+                and a new login performed, as with `reset_session`.
+
         """
         if isinstance(credentials, dict):
             credentials: BaseCredentials = backwards_compatible_serialization(
@@ -90,6 +97,7 @@ class Avanza:
             )
         self._retry_with_next_otp = retry_with_next_otp
         self._quiet = quiet
+        self._session_max_age_sec = session_max_age_sec
 
         self._authenticationTimeout = MAX_INACTIVE_MINUTES
 
@@ -196,6 +204,7 @@ class Avanza:
                 {
                     "session": self._session,
                     "security_token": self._security_token,
+                    "created_at": time.time(),
                 },
                 file,
             )
@@ -210,13 +219,35 @@ class Avanza:
         If the file is missing or invalid, an error message is printed and the instance level
         session object is not set.
 
+        A session older than `session_max_age_sec`, or one stored without a creation time,
+        is deleted instead of loaded, so that a new login is performed.
+
         """
 
         try:
             with open(self._session_file_path, "rb") as file:
                 session_data = pickle.load(file)
-                self._session = session_data["session"]
-                self._security_token = session_data["security_token"]
+
+            created_at = session_data.get("created_at")
+            if created_at is None:
+                print(
+                    f"Session file {self._session_file_path} has no creation time, "
+                    "discarding it"
+                )
+                self.__delete_session_data()
+                return
+
+            age_sec = time.time() - created_at
+            if age_sec > self._session_max_age_sec:
+                print(
+                    f"Session file {self._session_file_path} is {age_sec / 3600:.1f} h old, "
+                    f"discarding it (max {self._session_max_age_sec / 3600:.1f} h)"
+                )
+                self.__delete_session_data()
+                return
+
+            self._session = session_data["session"]
+            self._security_token = session_data["security_token"]
 
         except FileNotFoundError:
             print(f"Session file {self._session_file_path} not found, it will be created")
