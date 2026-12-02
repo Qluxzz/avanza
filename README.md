@@ -32,7 +32,8 @@ Here are the steps to get your TOTP Secret:
 ```Python
 import hashlib
 import pyotp
-totp = pyotp.TOTP('MY_TOTP_SECRET', digest=hashlib.sha1)
+
+totp = pyotp.TOTP("MY_TOTP_SECRET", digest=hashlib.sha1)
 print(totp.now())
 ```
 
@@ -42,11 +43,14 @@ Authenticate and fetch account overview:
 
 ```python
 from avanza import Avanza
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 overview = avanza.get_overview()
 ```
@@ -56,15 +60,16 @@ Get info about a certain account
 ```python
 from avanza import Avanza, TimePeriod
 
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 report = avanza.get_insights_report(
-    account_ids=['XXXXXXX'],
-    time_period=TimePeriod.ONE_WEEK
+    account_ids=["XXXXXXX"], time_period=TimePeriod.ONE_WEEK
 )
 ```
 
@@ -73,19 +78,21 @@ Place an order
 ```python
 from avanza import Avanza, OrderType
 
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 result = avanza.place_order(
-    account_id='XXXXXXX',
-    order_book_id='XXXXXX',
+    account_id="XXXXXXX",
+    order_book_id="XXXXXX",
     order_type=OrderType.BUY,
     price=13.37,
-    valid_until=date.fromisoformat('2011-11-11'),
-    volume=42
+    valid_until=date.fromisoformat("2011-11-11"),
+    volume=42,
 )
 ```
 
@@ -97,7 +104,13 @@ The project uses [uv](https://docs.astral.sh/uv/) to manage dependencies. After 
 uv sync
 ```
 
-This creates a virtual environment in `.venv` and installs the library together with the development dependencies (`python-dotenv`, `datamodel-code-generator` and `pdoc`). Prefix commands with `uv run` to run them inside that environment, e.g. `uv run python -m unittest`. Re-run `uv sync` after pulling changes to keep the environment up to date.
+This creates a virtual environment in `.venv` and installs the library together with the development dependencies (`python-dotenv`, `datamodel-code-generator`, `pdoc` and `ruff`). Prefix commands with `uv run` to run them inside that environment, e.g. `uv run python -m unittest`. Re-run `uv sync` after pulling changes to keep the environment up to date.
+
+The code is formatted with [Ruff](https://docs.astral.sh/ruff/formatter/), which is checked on every pull request. Format your changes before committing with:
+
+```
+uv run ruff format
+```
 
 ## Testing
 

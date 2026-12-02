@@ -98,9 +98,7 @@ class ReturnModelTest(unittest.TestCase):
     def test_credit_info(self):
 
         for credittype in CreditType:
-            credit_info = get_or_cache(
-                self.avanza.get_credit_info, [credittype.value]
-            )
+            credit_info = get_or_cache(self.avanza.get_credit_info, [credittype.value])
 
             try:
                 CreditInfo.model_validate(credit_info, strict=True)
@@ -126,7 +124,8 @@ class ReturnModelTest(unittest.TestCase):
 
     def test_certificate_info(self):
         certificate_info = get_or_cache(
-            self.avanza.get_certificate_info, ["1489186"]  # BULL FACEBOOK X5 AVA 8
+            self.avanza.get_certificate_info,
+            ["1489186"],  # BULL FACEBOOK X5 AVA 8
         )
 
         try:
@@ -136,7 +135,8 @@ class ReturnModelTest(unittest.TestCase):
 
     def test_certificate_details(self):
         certificate_details = get_or_cache(
-            self.avanza.get_certificate_details, ["1489186"]  # BULL FACEBOOK X5 AVA 8
+            self.avanza.get_certificate_details,
+            ["1489186"],  # BULL FACEBOOK X5 AVA 8
         )
 
         try:
@@ -146,7 +146,8 @@ class ReturnModelTest(unittest.TestCase):
 
     def test_etf_details(self):
         etf_details = get_or_cache(
-            self.avanza.get_etf_details, ["199532"]  # XACT BULL 2
+            self.avanza.get_etf_details,
+            ["199532"],  # XACT BULL 2
         )
         try:
             EtfDetails.model_validate(etf_details, strict=True)
@@ -155,7 +156,8 @@ class ReturnModelTest(unittest.TestCase):
 
     def test_warrant_info(self):
         warrant_info = get_or_cache(
-            self.avanza.get_warrant_info, ["1840863"]  # MFS NVDA VT1091
+            self.avanza.get_warrant_info,
+            ["1840863"],  # MFS NVDA VT1091
         )
 
         try:
@@ -171,7 +173,9 @@ class ReturnModelTest(unittest.TestCase):
         )
 
         self.assertGreater(
-            len(warrant_filter["warrants"]), 0, "expected the filter to match some warrants"
+            len(warrant_filter["warrants"]),
+            0,
+            "expected the filter to match some warrants",
         )
 
         try:
@@ -216,7 +220,7 @@ class ReturnModelTest(unittest.TestCase):
     def test_get_order_book(self):
         order_book = get_or_cache(
             self.avanza.get_order_book,
-                ["5361"],  # Avanza Bank Holding
+            ["5361"],  # Avanza Bank Holding
         )
 
         try:
@@ -234,7 +238,7 @@ class ReturnModelTest(unittest.TestCase):
             InsiderTransactions.model_validate(insider_transactions, strict=True)
         except ValidationError as e:
             self.fail(e)
-            
+
     def test_get_market_data(self):
         market_data = get_or_cache(
             self.avanza.get_market_data,
@@ -286,7 +290,8 @@ class ReturnModelTest(unittest.TestCase):
 
     def test_get_chart_data(self):
         chart_data = get_or_cache(
-            self.avanza.get_chart_data, ["19002", TimePeriod.THIS_YEAR]  # OMXS30
+            self.avanza.get_chart_data,
+            ["19002", TimePeriod.THIS_YEAR],  # OMXS30
         )
 
         try:

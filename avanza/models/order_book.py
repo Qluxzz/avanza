@@ -2,13 +2,16 @@ from pydantic import BaseModel
 from typing import List
 from datetime import date
 
+
 class TickSizeEntry(BaseModel):
     min: float
     max: float
     tick: float
 
+
 class TickSizeList(BaseModel):
     tickSizeEntries: List[TickSizeEntry]
+
 
 class FeatureSupport(BaseModel):
     stopLoss: bool
@@ -19,6 +22,7 @@ class FeatureSupport(BaseModel):
     nordicAtMid: bool
     stopLossMarketMakerQuote: bool
     routingStrategies: bool
+
 
 class OrderBook(BaseModel):
     id: str

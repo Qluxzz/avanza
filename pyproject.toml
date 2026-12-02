@@ -21,7 +21,12 @@ Homepage = "https://github.com/Qluxzz/avanza"
 Documentation = "https://qluxzz.github.io/avanza/"
 
 [dependency-groups]
-dev = ["python-dotenv", "datamodel-code-generator", "pdoc"]
+dev = [
+    "python-dotenv>=1.2.4",
+    "datamodel-code-generator>=0.92.0",
+    "pdoc>=16.0.0",
+    "ruff>=0.17.6",
+]
 
 [build-system]
 requires = ["hatchling"]
