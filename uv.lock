@@ -52,7 +52,7 @@ dev = [
 requires-dist = [
     { name = "pydantic", specifier = ">=2" },
     { name = "pyotp", specifier = ">=2" },
-    { name = "requests", specifier = ">=2" },
+    { name = "requests", specifier = ">=2.19" },
 ]
 
 [package.metadata.requires-dev]

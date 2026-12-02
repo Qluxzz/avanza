@@ -88,3 +88,32 @@ jobs:
 
       - name: Build documentation
         run: uv run pdoc avanza -o docs/ -t templates/
+
+  # Checks that the lowest versions allowed by the dependency ranges in pyproject.toml still work,
+  # on the oldest supported Python version
+  lowest-dependencies:
+    needs: python-versions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: ${{ fromJSON(needs.python-versions.outputs.versions)[0] }}
+
+      - name: Build
+        run: uv build
+
+      - name: Install the lowest allowed dependency versions
+        run: |
+          uv venv --clear
+          uv pip install --resolution lowest-direct -r pyproject.toml
+          uv pip install --no-deps dist/*.whl
+          uv pip list
+
+      - name: Smoke test
+        run: .venv/bin/python -c "from avanza import Avanza"

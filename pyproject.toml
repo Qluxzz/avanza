@@ -8,7 +8,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "André Andersson", email = "andre.eric.andersson@gmail.com" }]
-dependencies = ["requests>=2", "pyotp>=2", "pydantic>=2"]
+dependencies = ["requests>=2.19", "pyotp>=2", "pydantic>=2"]
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
