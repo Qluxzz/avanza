@@ -1,0 +1,34 @@
+[project]
+name = "avanza-api"
+# Placeholder, the release workflow sets the version from the release tag
+version = "0.0.0"
+description = "A Python library for the unofficial Avanza API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "André Andersson", email = "andre.eric.andersson@gmail.com" }]
+dependencies = ["requests>=2", "pyotp>=2", "pydantic>=2"]
+classifiers = [
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+
+[project.urls]
+Homepage = "https://github.com/Qluxzz/avanza"
+Documentation = "https://qluxzz.github.io/avanza/"
+
+[dependency-groups]
+dev = ["python-dotenv", "datamodel-code-generator", "pdoc"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["avanza"]
+
+[tool.hatch.build.targets.sdist]
+include = ["avanza", "tests", "README.md", "LICENSE"]
