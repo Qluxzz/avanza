@@ -1,0 +1,119 @@
+# Checks that the package builds and can be installed and imported on every push to master, on
+# pull requests and before publishing a release. The endpoint tests aren't run here since they
+# need credentials for a real Avanza account, run them locally with `uv run python -m unittest`.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+
+      - name: Check formatting
+        run: uv run ruff format --check --diff .
+
+  python-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+
+      # The oldest version allowed by requires-python and the newest stable version uv can install
+      - name: Find the Python versions to test
+        id: versions
+        run: |
+          lowest=$(uv run --no-project python -c '
+          import tomllib
+          r = tomllib.load(open("pyproject.toml", "rb"))["project"]["requires-python"]
+          assert r.startswith(">=") and "," not in r, f"Expected requires-python to look like >=3.X, got {r}"
+          print(r[2:])')
+          latest=$(uv python list --only-downloads --output-format json | uv run --no-project python -c '
+          import json, sys
+          stable = (p["version"] for p in json.load(sys.stdin)
+                    if p["implementation"] == "cpython" and p["variant"] == "default" and p["version"].replace(".", "").isdigit())
+          print(next(stable).rsplit(".", 1)[0])')
+          echo "versions=[\"$lowest\", \"$latest\"]" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: python-versions
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ${{ fromJSON(needs.python-versions.outputs.versions) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check that uv.lock is up to date
+        run: uv lock --check
+
+      - name: Build
+        run: uv build
+
+      - name: Smoke test (wheel)
+        run: uv run --isolated --no-project --with dist/*.whl python -c "from avanza import Avanza"
+      - name: Smoke test (source distribution)
+        run: uv run --isolated --no-project --with dist/*.tar.gz python -c "from avanza import Avanza"
+
+      - name: Build documentation
+        run: uv run pdoc avanza -o docs/ -t templates/
+
+  # Checks that the lowest versions allowed by the dependency ranges in pyproject.toml still work,
+  # on the oldest supported Python version
+  lowest-dependencies:
+    needs: python-versions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: ${{ fromJSON(needs.python-versions.outputs.versions)[0] }}
+
+      - name: Build
+        run: uv build
+
+      - name: Install the lowest allowed dependency versions
+        run: |
+          uv venv --clear
+          uv pip install --resolution lowest-direct -r pyproject.toml
+          uv pip install --no-deps dist/*.whl
+          uv pip list
+
+      - name: Smoke test
+        run: .venv/bin/python -c "from avanza import Avanza"

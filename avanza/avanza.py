@@ -520,25 +520,21 @@ class Avanza:
         return result["hits"]
 
     def get_insider_transactions(self, order_book_id: str) -> InsiderTransactions:
-
         """Get insider transactions for an orderbook"""
         return self.__call(
-            HttpMethod.GET,
-            Route.INSIDER_TRANSACTIONS_PATH.value.format(order_book_id)
+            HttpMethod.GET, Route.INSIDER_TRANSACTIONS_PATH.value.format(order_book_id)
         )
 
-    def get_order_book(self, order_book_id: str)-> OrderBook:
+    def get_order_book(self, order_book_id: str) -> OrderBook:
         """Get info about an orderbook"""
         return self.__call(
-            HttpMethod.GET,
-            Route.ORDERBOOK_PATH.value.format(order_book_id)
+            HttpMethod.GET, Route.ORDERBOOK_PATH.value.format(order_book_id)
         )
 
-    def get_market_data(self, order_book_id: str)-> MarketData:
+    def get_market_data(self, order_book_id: str) -> MarketData:
         """Marketdata includes current order depth and quote."""
         return self.__call(
-            HttpMethod.GET,
-            Route.MARKETDATA_PATH.value.format(order_book_id)
+            HttpMethod.GET, Route.MARKETDATA_PATH.value.format(order_book_id)
         )
 
     def get_insights_report(

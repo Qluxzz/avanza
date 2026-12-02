@@ -32,7 +32,8 @@ Here are the steps to get your TOTP Secret:
 ```Python
 import hashlib
 import pyotp
-totp = pyotp.TOTP('MY_TOTP_SECRET', digest=hashlib.sha1)
+
+totp = pyotp.TOTP("MY_TOTP_SECRET", digest=hashlib.sha1)
 print(totp.now())
 ```
 
@@ -42,11 +43,14 @@ Authenticate and fetch account overview:
 
 ```python
 from avanza import Avanza
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 overview = avanza.get_overview()
 ```
@@ -56,15 +60,16 @@ Get info about a certain account
 ```python
 from avanza import Avanza, TimePeriod
 
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 report = avanza.get_insights_report(
-    account_ids=['XXXXXXX'],
-    time_period=TimePeriod.ONE_WEEK
+    account_ids=["XXXXXXX"], time_period=TimePeriod.ONE_WEEK
 )
 ```
 
@@ -73,20 +78,38 @@ Place an order
 ```python
 from avanza import Avanza, OrderType
 
-avanza = Avanza({
-    'username': 'MY_USERNAME',
-    'password': 'MY_PASSWORD',
-    'totpSecret': 'MY_TOTP_SECRET'
-})
+avanza = Avanza(
+    {
+        "username": "MY_USERNAME",
+        "password": "MY_PASSWORD",
+        "totpSecret": "MY_TOTP_SECRET",
+    }
+)
 
 result = avanza.place_order(
-    account_id='XXXXXXX',
-    order_book_id='XXXXXX',
+    account_id="XXXXXXX",
+    order_book_id="XXXXXX",
     order_type=OrderType.BUY,
     price=13.37,
-    valid_until=date.fromisoformat('2011-11-11'),
-    volume=42
+    valid_until=date.fromisoformat("2011-11-11"),
+    volume=42,
 )
+```
+
+## Development
+
+The project uses [uv](https://docs.astral.sh/uv/) to manage dependencies. After [installing uv](https://docs.astral.sh/uv/getting-started/installation/), run this in the repository root:
+
+```
+uv sync
+```
+
+This creates a virtual environment in `.venv` and installs the library together with the development dependencies (`python-dotenv`, `datamodel-code-generator`, `pdoc` and `ruff`). Prefix commands with `uv run` to run them inside that environment, e.g. `uv run python -m unittest`. Re-run `uv sync` after pulling changes to keep the environment up to date.
+
+The code is formatted with [Ruff](https://docs.astral.sh/ruff/formatter/), which is checked on every pull request. Format your changes before committing with:
+
+```
+uv run ruff format
 ```
 
 ## Testing
@@ -109,8 +132,8 @@ PRICE_ALERT_ORDER_BOOK_ID=
 
 Then you can do one of the following:
 
-- To run all tests: `python -m unittest`.
-- To run a single test, such as `test_overview`: `python3 -m unittest tests.test_endpoints.ReturnModelTest.test_overview`.
+- To run all tests: `uv run python -m unittest`.
+- To run a single test, such as `test_overview`: `uv run python -m unittest tests.test_endpoints.ReturnModelTest.test_overview`.
 
 ## Extending/updating the API
 
@@ -126,16 +149,16 @@ The steps are then roughly these:
    wrapper function (but does not yet validate the JSON response received).
 1. Run the test (see `Testing` above). As part of running the test, the said wrapper function will generate the file `get_foo_bar.json`.
 1. Generate Pydantic models corresponding to the JSON response using the tool `datamodel-code-generator`:
-   1. Install the tool into your virtual environment using `pip install datamodel-code-generator`.
+   1. The tool is part of the `dev` dependency group, so `uv sync` installs it.
    1. Run
       ```
-      datamodel-codegen --class-name=FooBar --enable-version-header --target-python-version=3.9 \
+      uv run datamodel-codegen --class-name=FooBar --enable-version-header --target-python-version=3.10 \
         --input get_foo_bar.json --input-file-type=json \
         --output avanza/models/foo_bar.py --output-model-type=pydantic_v2.BaseModel
       ```
       to generate a tree of models corresponding to the JSON response to the module
       `avanza/models/foo_bar.py`. Note: The `--target-python-version` should match whatever
-      version `REQUIRES_PYTHON` in `setup.py` indicates.
+      version `requires-python` in `pyproject.toml` indicates.
    1. Add the necessary import to `avanza/models/__init__.py`.
 1. Update the test to validate the JSON response against the newly created model by adding the
    appropriate `model_validate` call. This way, the test will fail if Avanza updates their API (by default,
