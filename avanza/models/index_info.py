@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any, List, Optional
 from pydantic import BaseModel
 
 
@@ -32,7 +32,7 @@ class HistoricalClosingPrices(BaseModel):
 
 class KeyIndicators(BaseModel):
     numberOfOwners: int
-    dividendsPerYear: int
+    dividendsPerYear: Optional[int] = None
 
 
 class Quote(BaseModel):
@@ -44,7 +44,7 @@ class Quote(BaseModel):
     timeOfLast: int
     """ Unix timestamp (millisecond) """
     totalValueTraded: float
-    totalVolumeTraded: int
+    totalVolumeTraded: float
     updated: int
     """ Unix timestamp (millisecond) """
 
@@ -53,8 +53,8 @@ class IndexInfo(BaseModel):
     orderbookId: str
     name: str
     isin: str
-    instrumentId: str
-    sectors: List[Any]
+    instrumentId: Optional[str] = None
+    sectors: Optional[List[Any]] = None
     tradable: str
     listing: Listing
     historicalClosingPrices: HistoricalClosingPrices

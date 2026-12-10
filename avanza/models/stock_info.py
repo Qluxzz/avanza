@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel
 
 from .quote import Quote
@@ -24,35 +24,37 @@ class ReportInfo(BaseModel):
 
 
 class KeyIndicators(BaseModel):
+    """Only numberOfOwners is sent since Avanza moved stocks to market-etf (2026-12-10)."""
+
     numberOfOwners: int
-    reportDate: str
+    reportDate: Optional[str] = None
     """" YYYY-MM-DD """
-    volatility: float
-    beta: float
-    priceEarningsRatio: float
-    priceSalesRatio: float
-    evEbitRatio: float
-    returnOnEquity: float
-    returnOnTotalAssets: float
-    equityRatio: float
-    capitalTurnover: float
-    operatingProfitMargin: float
-    netMargin: float
-    marketCapital: ShareInfo
-    equityPerShare: ShareInfo
-    turnoverPerShare: ShareInfo
-    earningsPerShare: ShareInfo
-    dividendsPerYear: int
-    nextReport: ReportInfo
-    previousReport: ReportInfo
+    volatility: Optional[float] = None
+    beta: Optional[float] = None
+    priceEarningsRatio: Optional[float] = None
+    priceSalesRatio: Optional[float] = None
+    evEbitRatio: Optional[float] = None
+    returnOnEquity: Optional[float] = None
+    returnOnTotalAssets: Optional[float] = None
+    equityRatio: Optional[float] = None
+    capitalTurnover: Optional[float] = None
+    operatingProfitMargin: Optional[float] = None
+    netMargin: Optional[float] = None
+    marketCapital: Optional[ShareInfo] = None
+    equityPerShare: Optional[ShareInfo] = None
+    turnoverPerShare: Optional[ShareInfo] = None
+    earningsPerShare: Optional[ShareInfo] = None
+    dividendsPerYear: Optional[int] = None
+    nextReport: Optional[ReportInfo] = None
+    previousReport: Optional[ReportInfo] = None
 
 
 class StockInfo(BaseModel):
     orderbookId: str
     name: str
     isin: str
-    instrumentId: str
-    sectors: List[Sector]
+    instrumentId: Optional[str] = None
+    sectors: Optional[List[Sector]] = None
     tradable: str
     listing: Listing
     historicalClosingPrices: HistoricalClosingPrices
