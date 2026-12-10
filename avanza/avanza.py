@@ -30,6 +30,11 @@ from .credentials import (
 BASE_URL = "https://www.avanza.se"
 MIN_INACTIVE_MINUTES = 30
 MAX_INACTIVE_MINUTES = 60 * 24
+MARKET_ETF_TYPES = (
+    InstrumentType.STOCK,
+    InstrumentType.EXCHANGE_TRADED_FUND,
+    InstrumentType.INDEX,
+)
 
 
 class Avanza:
@@ -416,6 +421,12 @@ class Avanza:
         ]
         """
 
+        # Avanza serves stocks, ETFs and indexes from market-etf since 2026-12-10;
+        # market-guide answers 404 for them but still serves the other types.
+        if instrument_type in MARKET_ETF_TYPES:
+            return self.__call(
+                HttpMethod.GET, Route.MARKET_ETF_PATH.value.format(instrument_id)
+            )
         return self.__call(
             HttpMethod.GET,
             Route.INSTRUMENT_PATH.value.format(instrument_type.value, instrument_id),
@@ -427,7 +438,7 @@ class Avanza:
         """
         Get additional instrument info
         """
-        if instrument_type is InstrumentType.EXCHANGE_TRADED_FUND:
+        if instrument_type in MARKET_ETF_TYPES:
             return self.__call(
                 HttpMethod.GET, Route.ETF_DETAILS_PATH.value.format(instrument_id)
             )
